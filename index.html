@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RePairUp</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="shortcut icon" href="assets/map-solid-24.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.css"
+        integrity="sha512-kJlvECunwXftkPwyvHbclArO8wszgBGisiLeuDFwNM8ws+wKIw0sv1os3ClWZOcrEB2eRXULYUsm8OVRGJKwGA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- css leaf -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo">RePairUp</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#map">Map</a></li>
+                <li><a href="#report">Reports</a></li>
+            </ul>
+        </div>
+    </nav>
+    <!-- End Navbar -->
+
+    <!-- Main -->
+    <div class="container">
+        <!-- Hero -->
+        <section class="hero" id="home">
+            <div class="title">
+                <img src="assets/TITLE.png" alt="">
+            </div>
+            <div class="map-photo">
+                <img src="assets/MAP.svg" alt="">
+            </div>
+
+            <p>Report faulty streetlights, damaged roads, or safety concerns — and we'll make sure they reach the right
+                hands.</p>
+
+            <div class="home-btn">
+                <button class="btn-home"><a href="#map">Report an Issue</a></button>
+                <button class="btn-home-blue"><a href="#report">See the Reports</a></button>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section class="map-section">
+            <div class="section-header">
+                <h2 class="section-title">MAP</h2>
+                <button class="btn-add" onclick="openModal()">+ Add a Report</button>
+            </div>
+
+            <div class="map-container">
+                <div id="map" style="width: 100%; height: 100%;"></div>
+            </div>
+        </section>
+
+        <!-- Status Section -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-total">0</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-pending">0</div>
+                <div class="stat-label">Waiting</div>
+            </div>
+            <div class="stat-card">
+               <div class="stat-number" id="stat-progress">0</div> 
+                <div class="stat-label">Processing</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-resolved">0</div>
+                <div class="stat-label">Finished</div>
+            </div>
+        </section>
+
+        <!-- Report Section -->
+        <section class="reports-section">
+            <div class="section-header">
+                <h2 class="section-title">REPORTS</h2>
+            </div>
+
+            <div class="filter-section">
+                <button class="filter-btn active">All</button>
+                <button class="filter-btn">Waiting</button>
+                <button class="filter-btn">In process</button>
+                <button class="filter-btn">Finished</button>
+                <div class="search-box">
+                    <input type="text" placeholder="Cari Laporan.." id="searchInput">
+                </div>
+            </div>
+
+            <div class="reports-grid" id="reportList">
+                <!-- Menampilkan reports -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 RePairUp. Together, we turn problems into progress.</p>
+    </footer>
+
+    <!-- Modal -->
+    <div class="modal" id="modalTambah">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add a New Report</h2>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+
+            <form id="addForm" action="" class="report-form">
+                <input type="hidden" id="editId">
+
+                <div class="form-group">
+                    <label for="judul">Report Title *</label>
+                    <input id="judul" type="text" placeholder="Example: Potholes in Jl, Sudirman" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="kategori">Category *</label>
+                    <select id="kategori" required>
+                        <option value="">Choose the Category</option>
+                        <option value="jalan">Roads & Infrastructure</option>
+                        <option value="kebersihan">Cleanliness</option>
+                        <option value="lampu">Lights</option>
+                        <option value="drainase">Drainage</option>
+                        <option value="fasilitas">Public Facilities</option>
+                        <option value="lainnya">Others</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deskripsi">Description of the Report... *</label>
+                    <textarea id="deskripsi" rows="4"
+                        placeholder="Describe the details of the problem you wish to report." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="lokasi">Location *</label>
+                    <input id="lokasi" type="text" placeholder="Example: Jl. Soedirman No.123" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="kecamatan">Subdistrict *</label>
+                        <input id="kecamatan" type="text" placeholder="Jonggol" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="kelurahan">Ward *</label>
+                        <input id="kelurahan" type="text" placeholder="Sukasirna" required>
+                    </div>
+                </div>
+
+                <div class="form-divider"></div>
+
+                <div class="form-group">
+                    <label for="nama">Your Name *</label>
+                    <input id="nama" type="text" placeholder="Full name is required." required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input id="email" type="email" placeholder="Example: user@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telepon">Phone Number *</label>
+                        <input id="telepon" type="tel" placeholder="08xxxxxxxxxx" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="modalDetail">
+        <div class="modal-content modal-detail">
+            <div class="modal-header">
+                <h2>Report Details</h2>
+                <button class="btn-close" onclick="closeDetailModal()">
+                    &times;
+                </button>
+            </div>
+            <div class="detail-content" id="detailContent"></div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="js/data.js"></script>
+    <script src="js/reportManager.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/map.js"></script>
+</body>
+</html>
