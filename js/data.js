@@ -14,40 +14,54 @@ const STATUS_TEXT = {
     resolved: "Finished"
 };
 
-// COMPLETELY CLEAR AND RESET DATA
-localStorage.removeItem("reports");
-let reports = [];
+let reports = JSON.parse(localStorage.getItem("reports")) || [];
 
-// Fix any data issues
+// Review Data - ADD THIS SECTION
+let reviews = JSON.parse(localStorage.getItem("reviews")) || [];
+
+// Fix report data
 function fixReportData() {
     reports.forEach(report => {
         // Ensure all fields are strings
-        if (report) {
-            report.title = String(report.title || "");
-            report.description = String(report.description || "");
-            report.location = String(report.location || "");
-            report.kecamatan = String(report.kecamatan || "");
-            report.kelurahan = String(report.kelurahan || "");
-            report.name = String(report.name || "");
-            report.email = String(report.email || "");
-            report.phone = String(report.phone || "");
-            report.category = String(report.category || "lainnya");
-            report.status = String(report.status || "pending");
-            
-            // Fix date
-            if (!report.createdAt || isNaN(new Date(report.createdAt).getTime())) {
-                report.createdAt = new Date().toISOString();
-            }
-            
-            // Fix coordinates
-            if (!report.coordinates || typeof report.coordinates !== 'object') {
-                report.coordinates = { lat: -6.2, lng: 106.8 };
-            }
+        report.title = String(report.title || "");
+        report.description = String(report.description || "");
+        report.location = String(report.location || "");
+        report.kecamatan = String(report.kecamatan || "");
+        report.kelurahan = String(report.kelurahan || "");
+        report.name = String(report.name || "");
+        report.email = String(report.email || "");
+        report.phone = String(report.phone || "");
+        report.category = String(report.category || "lainnya");
+        report.status = String(report.status || "pending");
+        
+        // Fix date
+        if (!report.createdAt || isNaN(new Date(report.createdAt).getTime())) {
+            report.createdAt = new Date().toISOString();
+        }
+        
+        // Ensure coordinates exist
+        if (!report.coordinates || typeof report.coordinates !== 'object') {
+            report.coordinates = { lat: -6.2, lng: 106.8 };
         }
     });
 }
 
-// Fungsi filter reports - SAFE VERSION
+// Fix review data - ADD THIS FUNCTION
+function fixReviewData() {
+    reviews.forEach(review => {
+        // Ensure all fields are correct
+        review.name = String(review.name || "");
+        review.comment = String(review.comment || "");
+        review.rating = parseInt(review.rating) || 5;
+        
+        // Fix date
+        if (!review.createdAt || isNaN(new Date(review.createdAt).getTime())) {
+            review.createdAt = new Date().toISOString();
+        }
+    });
+}
+
+// Fungsi filter reports
 function filterReports(status = "all", searchTerm = "") {
     let filtered = reports.filter(report => report && typeof report === 'object');
 
@@ -85,28 +99,53 @@ function filterReports(status = "all", searchTerm = "") {
     return filtered;
 }
 
-// Add fresh sample data
-reports = [
-    {
-        id: "sample-" + Date.now(),
-        title: "Potholes in Main Street",
-        category: "jalan",
-        description: "Large potholes causing traffic issues",
-        location: "Jl. Sudirman No.123",
-        kecamatan: "Jonggol",
-        kelurahan: "Sukasirna",
-        name: "John Doe",
-        email: "john@example.com",
-        phone: "08123456789",
-        status: "pending",
-        createdAt: new Date().toISOString(),
-        coordinates: { lat: -6.2, lng: 106.8 }
-    }
-];
+// Data sample untuk testing
+if (reports.length === 0) {
+    reports = [
+        {
+            id: "1",
+            title: "Potholes in Main Street",
+            category: "jalan",
+            description: "Large potholes causing traffic issues",
+            location: "Jl. Sudirman No.123",
+            kecamatan: "Jonggol",
+            kelurahan: "Sukasirna",
+            name: "John Doe",
+            email: "john@example.com",
+            phone: "08123456789",
+            status: "pending",
+            createdAt: new Date().toISOString(),
+            coordinates: { lat: -6.2, lng: 106.8 }
+        }
+    ];
+}
 
+// Add sample reviews if empty
+if (reviews.length === 0) {
+    reviews = [
+        {
+            id: "review-1",
+            name: "John Doe",
+            rating: 5,
+            comment: "Great platform! My road issue was resolved within 2 days. Very efficient service!",
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: "review-2",
+            name: "Sarah Smith",
+            rating: 4,
+            comment: "Easy to use and the response was quick. Would recommend to others!",
+            createdAt: new Date(Date.now() - 86400000).toISOString() // 1 day ago
+        }
+    ];
+}
+
+// Fix any existing data
 fixReportData();
+fixReviewData();
 saveReports();
 
 function saveReports() {
     localStorage.setItem("reports", JSON.stringify(reports));
+    localStorage.setItem("reviews", JSON.stringify(reviews));
 }

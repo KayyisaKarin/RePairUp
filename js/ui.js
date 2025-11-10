@@ -333,6 +333,169 @@ document.addEventListener("DOMContentLoaded", () => {
     setupSearch();
 });
 
+
+// Review Section Functions
+function renderReviews() {
+    const container = document.getElementById("reviewList");
+    if (!container) return;
+    
+    container.innerHTML = "";
+
+    if (reviews.length === 0) {
+        container.innerHTML = `
+            <div class="no-reviews">
+                <p>No reviews yet. Be the first to share your experience!</p>
+            </div>
+        `;
+        return;
+    }
+
+    reviews.forEach((review) => {
+        const card = document.createElement("div");
+        card.className = "review-card";
+        
+        // Generate star rating
+        const stars = generateStars(review.rating);
+        
+        // Format date
+        let displayDate = "Invalid Date";
+        try {
+            const date = new Date(review.createdAt);
+            if (!isNaN(date.getTime())) {
+                displayDate = date.toLocaleDateString("id-ID");
+            }
+        } catch (e) {
+            console.error("Date parsing error:", e);
+        }
+
+        card.innerHTML = `
+            <div class="review-header">
+                <div class="reviewer-info">
+                    <div class="reviewer-name">${review.name}</div>
+                    <div class="review-date">${displayDate}</div>
+                </div>
+                <div class="review-rating">
+                    ${stars}
+                </div>
+            </div>
+            <p class="review-comment">${review.comment}</p>
+            <div class="review-actions">
+                <button class="btn-action btn-delete" onclick="deleteReview('${review.id}')">Delete</button>
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+function generateStars(rating) {
+    let stars = '';
+    for (let i = 1; i <= 5; i++) {
+        if (i <= rating) {
+            stars += '<span class="star filled">★</span>';
+        } else {
+            stars += '<span class="star">★</span>';
+        }
+    }
+    return stars;
+}
+
+function addReview() {
+    const review = {
+        id: Date.now().toString(),
+        name: document.getElementById("reviewName").value,
+        rating: parseInt(document.getElementById("reviewRating").value),
+        comment: document.getElementById("reviewComment").value,
+        createdAt: new Date().toISOString()
+    };
+
+    reviews.unshift(review);
+    saveReports();
+    closeReviewModal();
+    renderReviews();
+    alert("Review submitted successfully!");
+}
+
+function deleteReview(id) {
+    const yakin = confirm("Are you sure you want to delete this review?");
+    if (yakin) {
+        reviews = reviews.filter((review) => review.id !== id);
+        saveReports();
+        renderReviews();
+    }
+}
+
+function openReviewModal() {
+    document.getElementById("modalReview").style.display = "flex";
+    // Reset stars to default
+    resetStarRating();
+}
+
+function closeReviewModal() {
+    document.getElementById("modalReview").style.display = "none";
+    document.getElementById("addReviewForm").reset();
+    resetStarRating();
+}
+
+function resetStarRating() {
+    const stars = document.querySelectorAll('.rating-star');
+    const ratingInput = document.getElementById('reviewRating');
+    ratingInput.value = "5";
+    
+    stars.forEach((star, index) => {
+        if (index < 5) {
+            star.classList.add('active');
+        }
+    });
+}
+
+// Star rating functionality - FIXED VERSION
+function setupStarRating() {
+    const stars = document.querySelectorAll('.rating-star');
+    const ratingInput = document.getElementById('reviewRating');
+    
+    // Initialize with 5 stars
+    resetStarRating();
+    
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = parseInt(this.dataset.rating);
+            ratingInput.value = rating;
+            
+            // Update star display
+            stars.forEach(s => {
+                const starRating = parseInt(s.dataset.rating);
+                if (starRating <= rating) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+        });
+    });
+}
+
+// Update your DOMContentLoaded to include reviews
+document.addEventListener("DOMContentLoaded", () => {
+    cleanUpReports();
+    renderReports();
+    updateStatus();
+    setupFilterButtons();
+    setupSearch();
+    renderReviews();
+    setupStarRating();
+    
+    // Add review form submission
+    const reviewForm = document.getElementById('addReviewForm');
+    if (reviewForm) {
+        reviewForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            addReview();
+        });
+    }
+});
+
+
 // Global functions
 window.editReport = editReport;
 window.showDetail = showDetail;
